@@ -2074,3 +2074,115 @@ int libvlc_media_player_get_role(libvlc_media_player_t *mp)
     free(str);
     return ret;
 }
+
+/**************************************************************************
+ * Blu-ray disc info getters.
+ * These read variables set by the bluray demux module.
+ **************************************************************************/
+
+int libvlc_media_player_get_bluray_playlist( libvlc_media_player_t *p_mi )
+{
+    input_thread_t *p_input_thread;
+    int i_playlist;
+
+    p_input_thread = libvlc_get_input_thread( p_mi );
+    if( !p_input_thread )
+        return -1;
+
+    i_playlist = var_GetInteger( p_input_thread, "bluray-playlist" );
+    msg_Info( p_input_thread, "libvlc_get_bluray_playlist: input=%p, playlist=%d",
+              (void*)p_input_thread, i_playlist );
+    vlc_object_release( p_input_thread );
+
+    return i_playlist;
+}
+
+int libvlc_media_player_get_bluray_audio_stream( libvlc_media_player_t *p_mi )
+{
+    input_thread_t *p_input_thread;
+    int i_stream;
+
+    p_input_thread = libvlc_get_input_thread( p_mi );
+    if( !p_input_thread )
+        return -1;
+
+    i_stream = var_GetInteger( p_input_thread, "bluray-audio-stream" );
+    vlc_object_release( p_input_thread );
+
+    return i_stream;
+}
+
+int libvlc_media_player_get_bluray_subtitle_stream( libvlc_media_player_t *p_mi )
+{
+    input_thread_t *p_input_thread;
+    int i_stream;
+
+    p_input_thread = libvlc_get_input_thread( p_mi );
+    if( !p_input_thread )
+        return -1;
+
+    i_stream = var_GetInteger( p_input_thread, "bluray-subtitle-stream" );
+    vlc_object_release( p_input_thread );
+
+    return i_stream;
+}
+
+int libvlc_media_player_get_bluray_angle( libvlc_media_player_t *p_mi )
+{
+    input_thread_t *p_input_thread;
+    int i_angle;
+
+    p_input_thread = libvlc_get_input_thread( p_mi );
+    if( !p_input_thread )
+        return -1;
+
+    i_angle = var_GetInteger( p_input_thread, "bluray-angle" );
+    vlc_object_release( p_input_thread );
+
+    return i_angle;
+}
+
+int libvlc_media_player_get_bluray_chapter( libvlc_media_player_t *p_mi )
+{
+    input_thread_t *p_input_thread;
+    int i_chapter;
+
+    p_input_thread = libvlc_get_input_thread( p_mi );
+    if( !p_input_thread )
+        return -1;
+
+    i_chapter = var_GetInteger( p_input_thread, "bluray-chapter" );
+    vlc_object_release( p_input_thread );
+
+    return i_chapter;
+}
+
+int libvlc_media_player_get_bluray_subtitle_enabled( libvlc_media_player_t *p_mi )
+{
+    input_thread_t *p_input_thread;
+    int i_enabled;
+
+    p_input_thread = libvlc_get_input_thread( p_mi );
+    if( !p_input_thread )
+        return -1;
+
+    i_enabled = var_GetInteger( p_input_thread, "bluray-subtitle-enabled" );
+    vlc_object_release( p_input_thread );
+
+    return i_enabled;
+}
+
+int libvlc_media_player_get_bluray_start_time( libvlc_media_player_t *p_mi )
+{
+    input_thread_t *p_input_thread;
+    int i_time;
+
+    p_input_thread = libvlc_get_input_thread( p_mi );
+    if( !p_input_thread )
+        return -1;
+
+    i_time = var_GetInteger( p_input_thread, "bluray-start-time" );
+    vlc_object_release( p_input_thread );
+
+    return i_time;
+}

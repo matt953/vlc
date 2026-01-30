@@ -806,6 +806,22 @@ static int blurayOpen(vlc_object_t *object)
     var_Create( p_demux, "ts-pcr-offsetfix", VLC_VAR_BOOL );
     var_SetBool( p_demux, "ts-pcr-offsetfix", false );
 
+    /* Create Blu-ray info variables on input for external access via libvlc */
+    var_Create( p_demux->p_input, "bluray-playlist", VLC_VAR_INTEGER );
+    var_SetInteger( p_demux->p_input, "bluray-playlist", -1 );
+    var_Create( p_demux->p_input, "bluray-audio-stream", VLC_VAR_INTEGER );
+    var_SetInteger( p_demux->p_input, "bluray-audio-stream", -1 );
+    var_Create( p_demux->p_input, "bluray-subtitle-stream", VLC_VAR_INTEGER );
+    var_SetInteger( p_demux->p_input, "bluray-subtitle-stream", -1 );
+    var_Create( p_demux->p_input, "bluray-angle", VLC_VAR_INTEGER );
+    var_SetInteger( p_demux->p_input, "bluray-angle", 1 );
+    var_Create( p_demux->p_input, "bluray-chapter", VLC_VAR_INTEGER );
+    var_SetInteger( p_demux->p_input, "bluray-chapter", 0 );
+    var_Create( p_demux->p_input, "bluray-subtitle-enabled", VLC_VAR_INTEGER );
+    var_SetInteger( p_demux->p_input, "bluray-subtitle-enabled", 0 );
+    var_Create( p_demux->p_input, "bluray-start-time", VLC_VAR_INTEGER );
+    var_SetInteger( p_demux->p_input, "bluray-start-time", 0 );
+
     var_AddCallback( p_demux->p_input, "intf-event", onIntfEvent, p_demux );
 
     /* Open BluRay */
@@ -2771,6 +2787,15 @@ static void blurayHandleEvent(demux_t *p_demux, const BD_EVENT *e, bool b_delaye
     case BD_EVENT_PLAYLIST:
         /* Start of playlist playback (?????.mpls) */
         blurayUpdatePlaylist(p_demux, e->param);
+        /* Expose playlist number (MPLS) for external access */
+        var_SetInteger( p_demux->p_input, "bluray-playlist", e->param );
+        /* Capture start time at playlist begin (in ms) */
+        {
+            int64_t start_time_ms = bd_tell_time(p_sys->bluray) / 90; /* 90kHz ticks to ms */
+            var_SetInteger( p_demux->p_input, "bluray-start-time", (int)start_time_ms );
+        }
+        msg_Info(p_demux, "BD_EVENT_PLAYLIST: set bluray-playlist=%d on p_input=%p",
+                 e->param, (void*)p_demux->p_input);
         if (p_sys->b_pl_playing) {
             /* previous playlist was stopped in middle. flush to avoid delay */
             msg_Info(p_demux, "Stopping playlist playback");
@@ -2788,10 +2813,15 @@ static void blurayHandleEvent(demux_t *p_demux, const BD_EVENT *e, bool b_delaye
           p_demux->info.i_seekpoint = e->param - 1;
         else
           p_demux->info.i_seekpoint = 0;
+        /* Expose chapter number for external access (1-based from libbluray) */
+        var_SetInteger( p_demux->p_input, "bluray-chapter", e->param );
         p_demux->info.i_update |= INPUT_UPDATE_SEEKPOINT;
         break;
     case BD_EVENT_PLAYMARK:
+        break;
     case BD_EVENT_ANGLE:
+        /* Expose angle for external access (1-based from libbluray) */
+        var_SetInteger( p_demux->p_input, "bluray-angle", e->param );
         break;
     case BD_EVENT_SEEK:
         /* Seek will happen with any chapter/title or bd_seek(),
@@ -2838,13 +2868,24 @@ static void blurayHandleEvent(demux_t *p_demux, const BD_EVENT *e, bool b_delaye
      */
     case BD_EVENT_PG_TEXTST:
         p_sys->b_spu_enable = e->param;
+        /* Expose subtitle enabled state for external access (0=disabled, 1=enabled) */
+        var_SetInteger( p_demux->p_input, "bluray-subtitle-enabled", e->param );
         break;
     case BD_EVENT_AUDIO_STREAM:
+        /* Expose audio stream selection for external access (1-based from libbluray) */
+        var_SetInteger( p_demux->p_input, "bluray-audio-stream", e->param );
+        if(b_delayed)
+            blurayOnStreamSelectedEvent(p_demux, e->event, e->param);
+        else
+            ARRAY_APPEND(p_sys->events_delayed, *e);
+        break;
     case BD_EVENT_PG_TEXTST_STREAM:
-         if(b_delayed)
-             blurayOnStreamSelectedEvent(p_demux, e->event, e->param);
-         else
-             ARRAY_APPEND(p_sys->events_delayed, *e);
+        /* Expose subtitle stream selection for external access (1-based, 0=disabled) */
+        var_SetInteger( p_demux->p_input, "bluray-subtitle-stream", e->param );
+        if(b_delayed)
+            blurayOnStreamSelectedEvent(p_demux, e->event, e->param);
+        else
+            ARRAY_APPEND(p_sys->events_delayed, *e);
         break;
     case BD_EVENT_IG_STREAM:
     case BD_EVENT_SECONDARY_AUDIO:

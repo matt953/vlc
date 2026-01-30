@@ -2084,6 +2084,89 @@ LIBVLC_API int libvlc_media_player_set_role(libvlc_media_player_t *p_mi,
 
 /** @} audio */
 
+/** \defgroup libvlc_bluray LibVLC Blu-ray disc info
+ * @{
+ */
+
+/**
+ * Get current Blu-ray playlist number (MPLS).
+ *
+ * This returns the raw MPLS playlist number from libbluray, matching the
+ * xxxxx.mpls filename (e.g., 800 for 00800.mpls).
+ *
+ * \param p_mi the Media Player
+ * \return playlist number, or -1 if not available or not playing Blu-ray
+ * \version LibVLC 3.0.x custom extension
+ */
+LIBVLC_API int libvlc_media_player_get_bluray_playlist( libvlc_media_player_t *p_mi );
+
+/**
+ * Get current Blu-ray audio stream index.
+ *
+ * This returns the 1-based audio stream index as reported by libbluray,
+ * which corresponds to the audio track selection in the MPLS playlist.
+ *
+ * \param p_mi the Media Player
+ * \return audio stream index (1..N), or -1 if not available
+ * \version LibVLC 3.0.x custom extension
+ */
+LIBVLC_API int libvlc_media_player_get_bluray_audio_stream( libvlc_media_player_t *p_mi );
+
+/**
+ * Get current Blu-ray subtitle (PG) stream index.
+ *
+ * This returns the 1-based subtitle stream index as reported by libbluray.
+ * A value of 0 means subtitles are disabled.
+ *
+ * \param p_mi the Media Player
+ * \return subtitle stream index (1..N), 0 if disabled, or -1 if not available
+ * \version LibVLC 3.0.x custom extension
+ */
+LIBVLC_API int libvlc_media_player_get_bluray_subtitle_stream( libvlc_media_player_t *p_mi );
+
+/**
+ * Get current Blu-ray angle.
+ *
+ * This returns the 1-based angle number as reported by libbluray.
+ * Most Blu-rays only have angle 1 (the default).
+ *
+ * \param p_mi the Media Player
+ * \return angle number (1..N), or -1 if not available
+ * \version LibVLC 3.0.x custom extension
+ */
+LIBVLC_API int libvlc_media_player_get_bluray_angle( libvlc_media_player_t *p_mi );
+
+/**
+ * Get current Blu-ray chapter number.
+ *
+ * This returns the chapter number as reported by libbluray BD events.
+ *
+ * \param p_mi the Media Player
+ * \return chapter number, or -1 if not available
+ * \version LibVLC 3.0.x custom extension
+ */
+LIBVLC_API int libvlc_media_player_get_bluray_chapter( libvlc_media_player_t *p_mi );
+
+/**
+ * Get whether Blu-ray subtitles are enabled.
+ *
+ * \param p_mi the media player
+ * \return 1 if subtitles enabled, 0 if disabled, or -1 if not available
+ * \version LibVLC 3.0.x custom extension
+ */
+LIBVLC_API int libvlc_media_player_get_bluray_subtitle_enabled( libvlc_media_player_t *p_mi );
+
+/**
+ * Get Blu-ray playlist start time (captured when BD_EVENT_PLAYLIST fires).
+ *
+ * \param p_mi the media player
+ * \return start time in milliseconds, or -1 if not available
+ * \version LibVLC 3.0.x custom extension
+ */
+LIBVLC_API int libvlc_media_player_get_bluray_start_time( libvlc_media_player_t *p_mi );
+
+/** @} bluray */
+
 /** @} media_player */
 
 # ifdef __cplusplus
